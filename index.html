@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Research Consortium Portal</title>
+    <title>Global Research Consortium</title>
     <style>
         :root {
             --primary: #2c3e50;
@@ -13,6 +13,7 @@
             --dark: #2c3e50;
             --danger: #e74c3c;
             --success: #2ecc71;
+            --warning: #f39c12;
         }
         
         * {
@@ -26,6 +27,9 @@
             background-color: #f5f7fa;
             color: #333;
             line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
         
         .container {
@@ -41,6 +45,9 @@
             color: white;
             padding: 1rem 0;
             box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
         
         .header-content {
@@ -71,10 +78,13 @@
             color: white;
             text-decoration: none;
             transition: color 0.3s;
+            padding: 5px 10px;
+            border-radius: 4px;
         }
         
-        nav ul li a:hover {
+        nav ul li a:hover, nav ul li a.active {
             color: var(--accent);
+            background-color: rgba(255,255,255,0.1);
         }
         
         .auth-buttons {
@@ -110,7 +120,36 @@
             background-color: rgba(255,255,255,0.1);
         }
         
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
         /* Main Content Styles */
+        main {
+            flex: 1;
+        }
+        
+        .page {
+            display: none;
+            padding: 2rem 0;
+            min-height: 70vh;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
         .hero {
             background: linear-gradient(135deg, var(--primary), var(--secondary));
             color: white;
@@ -170,7 +209,6 @@
         
         /* Dashboard Styles */
         .dashboard {
-            display: none;
             background: white;
             border-radius: 8px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
@@ -279,12 +317,74 @@
             background-color: rgba(0,0,0,0.02);
         }
         
+        /* Card Grid */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .card-header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #777;
+        }
+        
         /* Footer Styles */
         footer {
             background-color: var(--dark);
             color: white;
             padding: 2rem 0;
-            margin-top: 3rem;
+            margin-top: auto;
         }
         
         .footer-content {
@@ -295,6 +395,24 @@
         
         .footer-section h3 {
             margin-bottom: 1rem;
+            color: var(--accent);
+        }
+        
+        .footer-section ul {
+            list-style: none;
+        }
+        
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .footer-section ul li a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-section ul li a:hover {
             color: var(--accent);
         }
         
@@ -344,11 +462,11 @@
             <div class="logo">Research<span>Hub</span></div>
             <nav>
                 <ul>
-                    <li><a href="#home">Home</a></li>
-                    <li><a href="#members">Members</a></li>
-                    <li><a href="#projects">Projects</a></li>
-                    <li><a href="#news">News</a></li>
-                    <li><a href="#about">About</a></li>
+                    <li><a href="#" class="nav-link active" data-page="home">Home</a></li>
+                    <li><a href="#" class="nav-link" data-page="members">Members</a></li>
+                    <li><a href="#" class="nav-link" data-page="projects">Projects</a></li>
+                    <li><a href="#" class="nav-link" data-page="news">News</a></li>
+                    <li><a href="#" class="nav-link" data-page="about">About</a></li>
                 </ul>
             </nav>
             <div class="auth-buttons">
@@ -358,200 +476,262 @@
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="hero" id="home">
-        <div class="container">
-            <h1>Global Research Consortium</h1>
-            <p>Connecting researchers, sharing knowledge, and advancing science through collaboration.</p>
-            <button class="btn btn-primary">Learn More</button>
-        </div>
-    </section>
+    <!-- Main Content -->
+    <main>
+        <!-- Home Page -->
+        <section id="home-page" class="page active">
+            <!-- Hero Section -->
+            <section class="hero">
+                <div class="container">
+                    <h1>Global Research Consortium</h1>
+                    <p>Connecting researchers, sharing knowledge, and advancing science through collaboration.</p>
+                    <button class="btn btn-primary" id="learnMoreBtn">Learn More</button>
+                </div>
+            </section>
 
-    <!-- Features Section -->
-    <section class="section">
-        <div class="container">
-            <h2 class="section-title">Our Platform Features</h2>
-            <div class="features">
-                <div class="feature-card">
-                    <div class="feature-icon">👥</div>
-                    <h3>Member Directory</h3>
-                    <p>Searchable directory of all consortium members with self-editable profiles.</p>
+            <!-- Features Section -->
+            <section class="section">
+                <div class="container">
+                    <h2 class="section-title">Our Platform Features</h2>
+                    <div class="features">
+                        <div class="feature-card">
+                            <div class="feature-icon">👥</div>
+                            <h3>Member Directory</h3>
+                            <p>Searchable directory of all consortium members with self-editable profiles.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">📊</div>
+                            <h3>Projects Database</h3>
+                            <p>Admin-controlled database of ongoing and completed research projects.</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">📰</div>
+                            <h3>News & Announcements</h3>
+                            <p>Latest updates, events, and announcements from the consortium.</p>
+                        </div>
+                    </div>
                 </div>
-                <div class="feature-card">
-                    <div class="feature-icon">📊</div>
-                    <h3>Projects Database</h3>
-                    <p>Admin-controlled database of ongoing and completed research projects.</p>
+            </section>
+        </section>
+
+        <!-- Members Page -->
+        <section id="members-page" class="page">
+            <div class="container">
+                <h2 class="section-title">Member Directory</h2>
+                <div class="form-group">
+                    <input type="text" id="searchMembers" class="form-control" placeholder="Search members by name, institution, or expertise...">
                 </div>
-                <div class="feature-card">
-                    <div class="feature-icon">📰</div>
-                    <h3>News & Announcements</h3>
-                    <p>Latest updates, events, and announcements from the consortium.</p>
+                <div class="card-grid" id="membersGrid">
+                    <!-- Members will be populated by JavaScript -->
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Login Form -->
-    <section class="section hidden" id="loginSection">
-        <div class="container">
-            <div class="form-container">
-                <h2 class="text-center">Login to Your Account</h2>
-                <form id="loginForm">
-                    <div class="form-group">
-                        <label for="loginEmail">Email</label>
-                        <input type="email" id="loginEmail" class="form-control" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="loginPassword">Password</label>
-                        <input type="password" id="loginPassword" class="form-control" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
-                </form>
-                <p class="text-center mt-1">Don't have an account? <a href="#" id="showRegister">Register here</a></p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Register Form -->
-    <section class="section hidden" id="registerSection">
-        <div class="container">
-            <div class="form-container">
-                <h2 class="text-center">Create an Account</h2>
-                <form id="registerForm">
-                    <div class="form-group">
-                        <label for="registerName">Full Name</label>
-                        <input type="text" id="registerName" class="form-control" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="registerEmail">Email</label>
-                        <input type="email" id="registerEmail" class="form-control" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="registerPassword">Password</label>
-                        <input type="password" id="registerPassword" class="form-control" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="registerRole">Role</label>
-                        <select id="registerRole" class="form-control" required>
-                            <option value="">Select Role</option>
-                            <option value="member">Member</option>
-                            <option value="admin">Administrator</option>
-                        </select>
-                    </div>
-                    <button type="submit" class="btn btn-primary" style="width: 100%;">Register</button>
-                </form>
-                <p class="text-center mt-1">Already have an account? <a href="#" id="showLogin">Login here</a></p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Dashboard -->
-    <section class="section hidden" id="dashboardSection">
-        <div class="container">
-            <div class="dashboard">
-                <div class="dashboard-header">
-                    <h2>Admin Dashboard</h2>
-                    <div>
-                        <span id="userWelcome">Welcome, Admin!</span>
-                        <button class="btn btn-outline" id="logoutBtn" style="margin-left: 1rem;">Logout</button>
-                    </div>
+        <!-- Projects Page -->
+        <section id="projects-page" class="page">
+            <div class="container">
+                <h2 class="section-title">Research Projects</h2>
+                <div class="card-grid" id="projectsGrid">
+                    <!-- Projects will be populated by JavaScript -->
                 </div>
-                <div class="dashboard-nav">
+            </div>
+        </section>
+
+        <!-- News Page -->
+        <section id="news-page" class="page">
+            <div class="container">
+                <h2 class="section-title">News & Announcements</h2>
+                <div class="card-grid" id="newsGrid">
+                    <!-- News will be populated by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- About Page -->
+        <section id="about-page" class="page">
+            <div class="container">
+                <h2 class="section-title">About Our Consortium</h2>
+                <div class="feature-card">
+                    <h3>Our Mission</h3>
+                    <p>The Global Research Consortium brings together leading scientists, researchers, and institutions from around the world to collaborate on cutting-edge research and address global challenges.</p>
+                    
+                    <h3 class="mt-2">Our History</h3>
+                    <p>Founded in 2010, our consortium has grown from 5 founding institutions to over 200 member organizations across 40 countries. We've facilitated over 500 collaborative research projects and published more than 1,200 joint papers.</p>
+                    
+                    <h3 class="mt-2">Our Values</h3>
                     <ul>
-                        <li><a href="#" class="dashboard-tab active" data-tab="members">Member Directory</a></li>
-                        <li><a href="#" class="dashboard-tab" data-tab="projects">Projects Database</a></li>
-                        <li><a href="#" class="dashboard-tab" data-tab="news">News & Announcements</a></li>
-                        <li><a href="#" class="dashboard-tab" data-tab="admin">Admin Panel</a></li>
+                        <li>Collaboration over competition</li>
+                        <li>Open sharing of knowledge and resources</li>
+                        <li>Ethical research practices</li>
+                        <li>Diversity and inclusion in science</li>
+                        <li>Mentoring the next generation of researchers</li>
                     </ul>
                 </div>
-                <div class="dashboard-content">
-                    <!-- Members Tab -->
-                    <div id="members-tab" class="tab-content active">
-                        <h3>Member Directory</h3>
+            </div>
+        </section>
+
+        <!-- Login Page -->
+        <section id="login-page" class="page">
+            <div class="container">
+                <div class="form-container">
+                    <h2 class="text-center">Login to Your Account</h2>
+                    <form id="loginForm">
                         <div class="form-group">
-                            <input type="text" id="searchMembers" class="form-control" placeholder="Search members...">
+                            <label for="loginEmail">Email</label>
+                            <input type="email" id="loginEmail" class="form-control" required>
                         </div>
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Email</th>
-                                    <th>Institution</th>
-                                    <th>Expertise</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="membersTable">
-                                <!-- Members will be populated by JavaScript -->
-                            </tbody>
-                        </table>
-                        <button class="btn btn-primary mt-2" id="addMemberBtn">Add New Member</button>
+                        <div class="form-group">
+                            <label for="loginPassword">Password</label>
+                            <input type="password" id="loginPassword" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+                    </form>
+                    <p class="text-center mt-1">Don't have an account? <a href="#" id="showRegister">Register here</a></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Register Page -->
+        <section id="register-page" class="page">
+            <div class="container">
+                <div class="form-container">
+                    <h2 class="text-center">Create an Account</h2>
+                    <form id="registerForm">
+                        <div class="form-group">
+                            <label for="registerName">Full Name</label>
+                            <input type="text" id="registerName" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerEmail">Email</label>
+                            <input type="email" id="registerEmail" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerPassword">Password</label>
+                            <input type="password" id="registerPassword" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerRole">Role</label>
+                            <select id="registerRole" class="form-control" required>
+                                <option value="">Select Role</option>
+                                <option value="member">Member</option>
+                                <option value="admin">Administrator</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Register</button>
+                    </form>
+                    <p class="text-center mt-1">Already have an account? <a href="#" id="showLogin">Login here</a></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Page -->
+        <section id="dashboard-page" class="page">
+            <div class="container">
+                <div class="dashboard">
+                    <div class="dashboard-header">
+                        <h2>Admin Dashboard</h2>
+                        <div>
+                            <span id="userWelcome">Welcome, Admin!</span>
+                            <button class="btn btn-outline" id="logoutBtn" style="margin-left: 1rem;">Logout</button>
+                        </div>
                     </div>
-                    
-                    <!-- Projects Tab -->
-                    <div id="projects-tab" class="tab-content">
-                        <h3>Projects Database</h3>
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Title</th>
-                                    <th>Lead Researcher</th>
-                                    <th>Status</th>
-                                    <th>Start Date</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="projectsTable">
-                                <!-- Projects will be populated by JavaScript -->
-                            </tbody>
-                        </table>
-                        <button class="btn btn-primary mt-2" id="addProjectBtn">Add New Project</button>
+                    <div class="dashboard-nav">
+                        <ul>
+                            <li><a href="#" class="dashboard-tab active" data-tab="members">Member Directory</a></li>
+                            <li><a href="#" class="dashboard-tab" data-tab="projects">Projects Database</a></li>
+                            <li><a href="#" class="dashboard-tab" data-tab="news">News & Announcements</a></li>
+                            <li><a href="#" class="dashboard-tab" data-tab="admin">Admin Panel</a></li>
+                        </ul>
                     </div>
-                    
-                    <!-- News Tab -->
-                    <div id="news-tab" class="tab-content">
-                        <h3>News & Announcements</h3>
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Title</th>
-                                    <th>Date</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="newsTable">
-                                <!-- News will be populated by JavaScript -->
-                            </tbody>
-                        </table>
-                        <button class="btn btn-primary mt-2" id="addNewsBtn">Add News Item</button>
-                    </div>
-                    
-                    <!-- Admin Tab -->
-                    <div id="admin-tab" class="tab-content">
-                        <h3>Admin Panel</h3>
-                        <div class="features">
-                            <div class="feature-card">
-                                <h3>User Management</h3>
-                                <p>Manage user accounts, roles, and permissions.</p>
-                                <button class="btn btn-primary mt-1">Manage Users</button>
+                    <div class="dashboard-content">
+                        <!-- Members Tab -->
+                        <div id="members-tab" class="tab-content active">
+                            <h3>Member Directory</h3>
+                            <div class="form-group">
+                                <input type="text" id="adminSearchMembers" class="form-control" placeholder="Search members...">
                             </div>
-                            <div class="feature-card">
-                                <h3>System Settings</h3>
-                                <p>Configure system preferences and email settings.</p>
-                                <button class="btn btn-primary mt-1">System Settings</button>
-                            </div>
-                            <div class="feature-card">
-                                <h3>Backup & Restore</h3>
-                                <p>Create backups and restore system data.</p>
-                                <button class="btn btn-primary mt-1">Backup Data</button>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Institution</th>
+                                        <th>Expertise</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="membersTable">
+                                    <!-- Members will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                            <button class="btn btn-primary mt-2" id="addMemberBtn">Add New Member</button>
+                        </div>
+                        
+                        <!-- Projects Tab -->
+                        <div id="projects-tab" class="tab-content">
+                            <h3>Projects Database</h3>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Lead Researcher</th>
+                                        <th>Status</th>
+                                        <th>Start Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="projectsTable">
+                                    <!-- Projects will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                            <button class="btn btn-primary mt-2" id="addProjectBtn">Add New Project</button>
+                        </div>
+                        
+                        <!-- News Tab -->
+                        <div id="news-tab" class="tab-content">
+                            <h3>News & Announcements</h3>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="newsTable">
+                                    <!-- News will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                            <button class="btn btn-primary mt-2" id="addNewsBtn">Add News Item</button>
+                        </div>
+                        
+                        <!-- Admin Tab -->
+                        <div id="admin-tab" class="tab-content">
+                            <h3>Admin Panel</h3>
+                            <div class="features">
+                                <div class="feature-card">
+                                    <h3>User Management</h3>
+                                    <p>Manage user accounts, roles, and permissions.</p>
+                                    <button class="btn btn-primary mt-1">Manage Users</button>
+                                </div>
+                                <div class="feature-card">
+                                    <h3>System Settings</h3>
+                                    <p>Configure system preferences and email settings.</p>
+                                    <button class="btn btn-primary mt-1">System Settings</button>
+                                </div>
+                                <div class="feature-card">
+                                    <h3>Backup & Restore</h3>
+                                    <p>Create backups and restore system data.</p>
+                                    <button class="btn btn-primary mt-1">Backup Data</button>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </main>
 
     <!-- Footer -->
     <footer>
@@ -564,10 +744,10 @@
                 <div class="footer-section">
                     <h3>Quick Links</h3>
                     <ul>
-                        <li><a href="#home">Home</a></li>
-                        <li><a href="#members">Member Directory</a></li>
-                        <li><a href="#projects">Projects</a></li>
-                        <li><a href="#news">News</a></li>
+                        <li><a href="#" class="footer-nav-link" data-page="home">Home</a></li>
+                        <li><a href="#" class="footer-nav-link" data-page="members">Member Directory</a></li>
+                        <li><a href="#" class="footer-nav-link" data-page="projects">Projects</a></li>
+                        <li><a href="#" class="footer-nav-link" data-page="news">News</a></li>
                     </ul>
                 </div>
                 <div class="footer-section">
@@ -582,118 +762,364 @@
         </div>
     </footer>
 
+    <!-- Modals -->
+    <div id="memberModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="memberModalTitle">Add New Member</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="memberForm">
+                <input type="hidden" id="memberId">
+                <div class="form-group">
+                    <label for="memberName">Full Name</label>
+                    <input type="text" id="memberName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="memberEmail">Email</label>
+                    <input type="email" id="memberEmail" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="memberInstitution">Institution</label>
+                    <input type="text" id="memberInstitution" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="memberExpertise">Expertise</label>
+                    <input type="text" id="memberExpertise" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Member</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="projectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="projectModalTitle">Add New Project</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="projectForm">
+                <input type="hidden" id="projectId">
+                <div class="form-group">
+                    <label for="projectTitle">Project Title</label>
+                    <input type="text" id="projectTitle" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="projectResearcher">Lead Researcher</label>
+                    <input type="text" id="projectResearcher" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="projectStatus">Status</label>
+                    <select id="projectStatus" class="form-control" required>
+                        <option value="Planning">Planning</option>
+                        <option value="Active">Active</option>
+                        <option value="Completed">Completed</option>
+                        <option value="On Hold">On Hold</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="projectStartDate">Start Date</label>
+                    <input type="date" id="projectStartDate" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="projectDescription">Description</label>
+                    <textarea id="projectDescription" class="form-control" rows="4"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Project</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="newsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="newsModalTitle">Add News Item</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="newsForm">
+                <input type="hidden" id="newsId">
+                <div class="form-group">
+                    <label for="newsTitle">Title</label>
+                    <input type="text" id="newsTitle" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="newsDate">Date</label>
+                    <input type="date" id="newsDate" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="newsStatus">Status</label>
+                    <select id="newsStatus" class="form-control" required>
+                        <option value="Draft">Draft</option>
+                        <option value="Published">Published</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="newsContent">Content</label>
+                    <textarea id="newsContent" class="form-control" rows="6" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Save News Item</button>
+            </form>
+        </div>
+    </div>
+
     <script>
         // Sample data
-        const members = [
+        let members = [
             { id: 1, name: "Dr. Sarah Johnson", email: "s.johnson@university.edu", institution: "University of Science", expertise: "Biochemistry" },
             { id: 2, name: "Prof. Michael Chen", email: "m.chen@research.org", institution: "Institute of Technology", expertise: "Data Science" },
-            { id: 3, name: "Dr. Elena Rodriguez", email: "e.rodriguez@lab.edu", institution: "Medical Research Center", expertise: "Immunology" }
+            { id: 3, name: "Dr. Elena Rodriguez", email: "e.rodriguez@lab.edu", institution: "Medical Research Center", expertise: "Immunology" },
+            { id: 4, name: "Dr. James Wilson", email: "j.wilson@tech.edu", institution: "Polytechnic University", expertise: "Renewable Energy" },
+            { id: 5, name: "Prof. Lisa Zhang", email: "l.zhang@institute.edu", institution: "Advanced Studies Institute", expertise: "Artificial Intelligence" }
         ];
         
-        const projects = [
-            { id: 1, title: "Genome Sequencing Initiative", researcher: "Dr. Sarah Johnson", status: "Active", startDate: "2023-01-15" },
-            { id: 2, title: "AI in Medical Diagnostics", researcher: "Prof. Michael Chen", status: "Planning", startDate: "2023-03-10" },
-            { id: 3, title: "Vaccine Development Study", researcher: "Dr. Elena Rodriguez", status: "Completed", startDate: "2022-08-20" }
+        let projects = [
+            { id: 1, title: "Genome Sequencing Initiative", researcher: "Dr. Sarah Johnson", status: "Active", startDate: "2023-01-15", description: "Large-scale genome sequencing to identify genetic markers for rare diseases." },
+            { id: 2, title: "AI in Medical Diagnostics", researcher: "Prof. Michael Chen", status: "Planning", startDate: "2023-03-10", description: "Developing AI algorithms for early detection of medical conditions from imaging data." },
+            { id: 3, title: "Vaccine Development Study", researcher: "Dr. Elena Rodriguez", status: "Completed", startDate: "2022-08-20", description: "Research on novel vaccine platforms for emerging infectious diseases." },
+            { id: 4, title: "Sustainable Energy Solutions", researcher: "Dr. James Wilson", status: "Active", startDate: "2022-11-05", description: "Developing next-generation solar cells with improved efficiency and lower cost." }
         ];
         
-        const news = [
-            { id: 1, title: "Annual Consortium Meeting", date: "2023-05-15", status: "Published" },
-            { id: 2, title: "New Research Grant Opportunities", date: "2023-04-22", status: "Published" },
-            { id: 3, title: "Call for Papers: International Conference", date: "2023-06-10", status: "Draft" }
+        let news = [
+            { id: 1, title: "Annual Consortium Meeting", date: "2023-05-15", status: "Published", content: "Join us for our annual consortium meeting on May 15th. This year's theme is 'Collaborative Solutions for Global Challenges'. All members are encouraged to attend and present their research." },
+            { id: 2, title: "New Research Grant Opportunities", date: "2023-04-22", status: "Published", content: "Several new grant opportunities have been announced for consortium members. The deadlines range from June to August 2023. Check the grants portal for more information." },
+            { id: 3, title: "Call for Papers: International Conference", date: "2023-06-10", status: "Draft", content: "We are pleased to announce the call for papers for our international conference on interdisciplinary research. Submission deadline is July 15, 2023." },
+            { id: 4, title: "Welcome New Members", date: "2023-03-18", status: "Published", content: "We extend a warm welcome to our 15 new member institutions who joined the consortium this quarter. Their diverse expertise will greatly enrich our collaborative efforts." }
         ];
 
         // DOM Elements
+        const pages = document.querySelectorAll('.page');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const footerNavLinks = document.querySelectorAll('.footer-nav-link');
         const loginBtn = document.getElementById('loginBtn');
         const registerBtn = document.getElementById('registerBtn');
-        const loginSection = document.getElementById('loginSection');
-        const registerSection = document.getElementById('registerSection');
-        const dashboardSection = document.getElementById('dashboardSection');
         const showRegister = document.getElementById('showRegister');
         const showLogin = document.getElementById('showLogin');
         const loginForm = document.getElementById('loginForm');
         const registerForm = document.getElementById('registerForm');
         const logoutBtn = document.getElementById('logoutBtn');
+        const learnMoreBtn = document.getElementById('learnMoreBtn');
         const dashboardTabs = document.querySelectorAll('.dashboard-tab');
         const tabContents = document.querySelectorAll('.tab-content');
+        const membersGrid = document.getElementById('membersGrid');
+        const projectsGrid = document.getElementById('projectsGrid');
+        const newsGrid = document.getElementById('newsGrid');
+        const searchMembers = document.getElementById('searchMembers');
+        const adminSearchMembers = document.getElementById('adminSearchMembers');
         const membersTable = document.getElementById('membersTable');
         const projectsTable = document.getElementById('projectsTable');
         const newsTable = document.getElementById('newsTable');
-        const searchMembers = document.getElementById('searchMembers');
         const addMemberBtn = document.getElementById('addMemberBtn');
         const addProjectBtn = document.getElementById('addProjectBtn');
         const addNewsBtn = document.getElementById('addNewsBtn');
+        const modals = document.querySelectorAll('.modal');
+        const closeModalButtons = document.querySelectorAll('.close-modal');
+        const memberForm = document.getElementById('memberForm');
+        const projectForm = document.getElementById('projectForm');
+        const newsForm = document.getElementById('newsForm');
 
-        // Event Listeners
-        loginBtn.addEventListener('click', () => {
-            loginSection.classList.remove('hidden');
-            registerSection.classList.add('hidden');
-            dashboardSection.classList.add('hidden');
-        });
+        // Current user state
+        let currentUser = null;
+        let isLoggedIn = false;
 
-        registerBtn.addEventListener('click', () => {
-            registerSection.classList.remove('hidden');
-            loginSection.classList.add('hidden');
-            dashboardSection.classList.add('hidden');
-        });
+        // Initialize the application
+        function init() {
+            showPage('home');
+            populatePublicPages();
+            setupEventListeners();
+        }
 
-        showRegister.addEventListener('click', (e) => {
-            e.preventDefault();
-            registerSection.classList.remove('hidden');
-            loginSection.classList.add('hidden');
-        });
+        // Set up all event listeners
+        function setupEventListeners() {
+            // Navigation
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const page = e.target.getAttribute('data-page');
+                    showPage(page);
+                    
+                    // Update active nav link
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    e.target.classList.add('active');
+                });
+            });
+            
+            footerNavLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const page = e.target.getAttribute('data-page');
+                    showPage(page);
+                    
+                    // Update active nav link
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    navLinks.forEach(l => {
+                        if (l.getAttribute('data-page') === page) {
+                            l.classList.add('active');
+                        }
+                    });
+                });
+            });
 
-        showLogin.addEventListener('click', (e) => {
-            e.preventDefault();
-            loginSection.classList.remove('hidden');
-            registerSection.classList.add('hidden');
-        });
-
-        loginForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            // In a real app, you would validate credentials with a server
-            dashboardSection.classList.remove('hidden');
-            loginSection.classList.add('hidden');
-            registerSection.classList.add('hidden');
-            populateTables();
-        });
-
-        registerForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            // In a real app, you would send registration data to a server
-            alert('Registration successful! Please login.');
-            registerSection.classList.add('hidden');
-            loginSection.classList.remove('hidden');
-        });
-
-        logoutBtn.addEventListener('click', () => {
-            dashboardSection.classList.add('hidden');
-            loginSection.classList.add('hidden');
-            registerSection.classList.add('hidden');
-        });
-
-        // Dashboard tab switching
-        dashboardTabs.forEach(tab => {
-            tab.addEventListener('click', (e) => {
+            // Authentication
+            loginBtn.addEventListener('click', () => showPage('login'));
+            registerBtn.addEventListener('click', () => showPage('register'));
+            showRegister.addEventListener('click', (e) => {
                 e.preventDefault();
-                const tabId = tab.getAttribute('data-tab');
-                
-                // Update active tab
-                dashboardTabs.forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                
-                // Show corresponding content
-                tabContents.forEach(content => {
-                    content.classList.remove('active');
-                    if (content.id === `${tabId}-tab`) {
-                        content.classList.add('active');
+                showPage('register');
+            });
+            showLogin.addEventListener('click', (e) => {
+                e.preventDefault();
+                showPage('login');
+            });
+            learnMoreBtn.addEventListener('click', () => showPage('about'));
+
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleLogin();
+            });
+
+            registerForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleRegister();
+            });
+
+            logoutBtn.addEventListener('click', handleLogout);
+
+            // Dashboard tabs
+            dashboardTabs.forEach(tab => {
+                tab.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const tabId = tab.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    dashboardTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    // Show corresponding content
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === `${tabId}-tab`) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+
+            // Search functionality
+            searchMembers.addEventListener('input', (e) => {
+                filterMembers(e.target.value);
+            });
+            
+            adminSearchMembers.addEventListener('input', (e) => {
+                filterAdminMembers(e.target.value);
+            });
+
+            // Add buttons
+            addMemberBtn.addEventListener('click', () => openMemberModal());
+            addProjectBtn.addEventListener('click', () => openProjectModal());
+            addNewsBtn.addEventListener('click', () => openNewsModal());
+
+            // Modal close buttons
+            closeModalButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    modals.forEach(modal => modal.style.display = 'none');
+                });
+            });
+
+            // Form submissions
+            memberForm.addEventListener('submit', handleMemberSubmit);
+            projectForm.addEventListener('submit', handleProjectSubmit);
+            newsForm.addEventListener('submit', handleNewsSubmit);
+
+            // Close modal when clicking outside
+            window.addEventListener('click', (e) => {
+                modals.forEach(modal => {
+                    if (e.target === modal) {
+                        modal.style.display = 'none';
                     }
                 });
             });
-        });
+        }
 
-        // Populate tables with data
-        function populateTables() {
-            // Populate members table
+        // Show specific page and hide others
+        function showPage(pageId) {
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(`${pageId}-page`).classList.add('active');
+        }
+
+        // Populate public pages with data
+        function populatePublicPages() {
+            populateMembersGrid();
+            populateProjectsGrid();
+            populateNewsGrid();
+        }
+
+        // Populate members grid on public page
+        function populateMembersGrid() {
+            membersGrid.innerHTML = '';
+            members.forEach(member => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3>${member.name}</h3>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Institution:</strong> ${member.institution}</p>
+                        <p><strong>Expertise:</strong> ${member.expertise}</p>
+                        <p><strong>Email:</strong> ${member.email}</p>
+                    </div>
+                `;
+                membersGrid.appendChild(card);
+            });
+        }
+
+        // Populate projects grid on public page
+        function populateProjectsGrid() {
+            projectsGrid.innerHTML = '';
+            projects.forEach(project => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3>${project.title}</h3>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Lead Researcher:</strong> ${project.researcher}</p>
+                        <p><strong>Status:</strong> ${project.status}</p>
+                        <p><strong>Start Date:</strong> ${project.startDate}</p>
+                        <p>${project.description}</p>
+                    </div>
+                `;
+                projectsGrid.appendChild(card);
+            });
+        }
+
+        // Populate news grid on public page
+        function populateNewsGrid() {
+            newsGrid.innerHTML = '';
+            // Only show published news
+            const publishedNews = news.filter(item => item.status === 'Published');
+            publishedNews.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3>${item.title}</h3>
+                        <p>${item.date}</p>
+                    </div>
+                    <div class="card-body">
+                        <p>${item.content}</p>
+                    </div>
+                `;
+                newsGrid.appendChild(card);
+            });
+        }
+
+        // Populate admin tables
+        function populateAdminTables() {
+            // Members table
             membersTable.innerHTML = '';
             members.forEach(member => {
                 const row = document.createElement('tr');
@@ -703,14 +1129,14 @@
                     <td>${member.institution}</td>
                     <td>${member.expertise}</td>
                     <td>
-                        <button class="btn btn-primary" onclick="editMember(${member.id})">Edit</button>
-                        <button class="btn btn-outline" onclick="deleteMember(${member.id})">Delete</button>
+                        <button class="btn btn-warning" onclick="editMember(${member.id})">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteMember(${member.id})">Delete</button>
                     </td>
                 `;
                 membersTable.appendChild(row);
             });
 
-            // Populate projects table
+            // Projects table
             projectsTable.innerHTML = '';
             projects.forEach(project => {
                 const row = document.createElement('tr');
@@ -720,14 +1146,14 @@
                     <td>${project.status}</td>
                     <td>${project.startDate}</td>
                     <td>
-                        <button class="btn btn-primary" onclick="editProject(${project.id})">Edit</button>
-                        <button class="btn btn-outline" onclick="deleteProject(${project.id})">Delete</button>
+                        <button class="btn btn-warning" onclick="editProject(${project.id})">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteProject(${project.id})">Delete</button>
                     </td>
                 `;
                 projectsTable.appendChild(row);
             });
 
-            // Populate news table
+            // News table
             newsTable.innerHTML = '';
             news.forEach(item => {
                 const row = document.createElement('tr');
@@ -736,72 +1162,317 @@
                     <td>${item.date}</td>
                     <td>${item.status}</td>
                     <td>
-                        <button class="btn btn-primary" onclick="editNews(${item.id})">Edit</button>
-                        <button class="btn btn-outline" onclick="deleteNews(${item.id})">Delete</button>
+                        <button class="btn btn-warning" onclick="editNews(${item.id})">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteNews(${item.id})">Delete</button>
                     </td>
                 `;
                 newsTable.appendChild(row);
             });
         }
 
-        // Search functionality for members
-        searchMembers.addEventListener('input', (e) => {
-            const searchTerm = e.target.value.toLowerCase();
-            const rows = membersTable.getElementsByTagName('tr');
+        // Filter members on public page
+        function filterMembers(searchTerm) {
+            const filteredMembers = members.filter(member => 
+                member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                member.institution.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                member.expertise.toLowerCase().includes(searchTerm.toLowerCase())
+            );
             
-            for (let row of rows) {
-                const text = row.textContent.toLowerCase();
-                if (text.includes(searchTerm)) {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
-                }
+            membersGrid.innerHTML = '';
+            filteredMembers.forEach(member => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <h3>${member.name}</h3>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Institution:</strong> ${member.institution}</p>
+                        <p><strong>Expertise:</strong> ${member.expertise}</p>
+                        <p><strong>Email:</strong> ${member.email}</p>
+                    </div>
+                `;
+                membersGrid.appendChild(card);
+            });
+        }
+
+        // Filter members on admin page
+        function filterAdminMembers(searchTerm) {
+            const filteredMembers = members.filter(member => 
+                member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                member.institution.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                member.expertise.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            
+            membersTable.innerHTML = '';
+            filteredMembers.forEach(member => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${member.name}</td>
+                    <td>${member.email}</td>
+                    <td>${member.institution}</td>
+                    <td>${member.expertise}</td>
+                    <td>
+                        <button class="btn btn-warning" onclick="editMember(${member.id})">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteMember(${member.id})">Delete</button>
+                    </td>
+                `;
+                membersTable.appendChild(row);
+            });
+        }
+
+        // Authentication handlers
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Simple validation - in a real app, this would call an API
+            if (email && password) {
+                currentUser = {
+                    name: "Admin User",
+                    email: email,
+                    role: "admin"
+                };
+                isLoggedIn = true;
+                
+                // Update UI
+                document.getElementById('userWelcome').textContent = `Welcome, ${currentUser.name}!`;
+                showPage('dashboard');
+                populateAdminTables();
+                
+                // Reset form
+                loginForm.reset();
+            } else {
+                alert('Please enter both email and password');
             }
-        });
+        }
 
-        // Add new item buttons
-        addMemberBtn.addEventListener('click', () => {
-            alert('Add new member functionality would open a form here.');
-        });
+        function handleRegister() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const role = document.getElementById('registerRole').value;
+            
+            // Simple validation - in a real app, this would call an API
+            if (name && email && password && role) {
+                alert(`Registration successful! Account created for ${name} with role: ${role}`);
+                showPage('login');
+                
+                // Reset form
+                registerForm.reset();
+            } else {
+                alert('Please fill in all fields');
+            }
+        }
 
-        addProjectBtn.addEventListener('click', () => {
-            alert('Add new project functionality would open a form here.');
-        });
+        function handleLogout() {
+            currentUser = null;
+            isLoggedIn = false;
+            showPage('home');
+            
+            // Reset active nav link
+            navLinks.forEach(l => l.classList.remove('active'));
+            document.querySelector('[data-page="home"]').classList.add('active');
+        }
 
-        addNewsBtn.addEventListener('click', () => {
-            alert('Add news item functionality would open a form here.');
-        });
+        // Modal handlers
+        function openMemberModal(memberId = null) {
+            const modal = document.getElementById('memberModal');
+            const title = document.getElementById('memberModalTitle');
+            const form = document.getElementById('memberForm');
+            
+            if (memberId) {
+                // Edit mode
+                title.textContent = 'Edit Member';
+                const member = members.find(m => m.id === memberId);
+                document.getElementById('memberId').value = member.id;
+                document.getElementById('memberName').value = member.name;
+                document.getElementById('memberEmail').value = member.email;
+                document.getElementById('memberInstitution').value = member.institution;
+                document.getElementById('memberExpertise').value = member.expertise;
+            } else {
+                // Add mode
+                title.textContent = 'Add New Member';
+                form.reset();
+                document.getElementById('memberId').value = '';
+            }
+            
+            modal.style.display = 'flex';
+        }
 
-        // Placeholder functions for edit/delete actions
+        function openProjectModal(projectId = null) {
+            const modal = document.getElementById('projectModal');
+            const title = document.getElementById('projectModalTitle');
+            const form = document.getElementById('projectForm');
+            
+            if (projectId) {
+                // Edit mode
+                title.textContent = 'Edit Project';
+                const project = projects.find(p => p.id === projectId);
+                document.getElementById('projectId').value = project.id;
+                document.getElementById('projectTitle').value = project.title;
+                document.getElementById('projectResearcher').value = project.researcher;
+                document.getElementById('projectStatus').value = project.status;
+                document.getElementById('projectStartDate').value = project.startDate;
+                document.getElementById('projectDescription').value = project.description;
+            } else {
+                // Add mode
+                title.textContent = 'Add New Project';
+                form.reset();
+                document.getElementById('projectId').value = '';
+                document.getElementById('projectStartDate').valueAsDate = new Date();
+            }
+            
+            modal.style.display = 'flex';
+        }
+
+        function openNewsModal(newsId = null) {
+            const modal = document.getElementById('newsModal');
+            const title = document.getElementById('newsModalTitle');
+            const form = document.getElementById('newsForm');
+            
+            if (newsId) {
+                // Edit mode
+                title.textContent = 'Edit News Item';
+                const newsItem = news.find(n => n.id === newsId);
+                document.getElementById('newsId').value = newsItem.id;
+                document.getElementById('newsTitle').value = newsItem.title;
+                document.getElementById('newsDate').value = newsItem.date;
+                document.getElementById('newsStatus').value = newsItem.status;
+                document.getElementById('newsContent').value = newsItem.content;
+            } else {
+                // Add mode
+                title.textContent = 'Add News Item';
+                form.reset();
+                document.getElementById('newsId').value = '';
+                document.getElementById('newsDate').valueAsDate = new Date();
+            }
+            
+            modal.style.display = 'flex';
+        }
+
+        // Form submission handlers
+        function handleMemberSubmit(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('memberId').value;
+            const name = document.getElementById('memberName').value;
+            const email = document.getElementById('memberEmail').value;
+            const institution = document.getElementById('memberInstitution').value;
+            const expertise = document.getElementById('memberExpertise').value;
+            
+            if (id) {
+                // Update existing member
+                const index = members.findIndex(m => m.id === parseInt(id));
+                members[index] = { id: parseInt(id), name, email, institution, expertise };
+            } else {
+                // Add new member
+                const newId = members.length > 0 ? Math.max(...members.map(m => m.id)) + 1 : 1;
+                members.push({ id: newId, name, email, institution, expertise });
+            }
+            
+            // Update UI
+            populateMembersGrid();
+            populateAdminTables();
+            
+            // Close modal
+            document.getElementById('memberModal').style.display = 'none';
+        }
+
+        function handleProjectSubmit(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('projectId').value;
+            const title = document.getElementById('projectTitle').value;
+            const researcher = document.getElementById('projectResearcher').value;
+            const status = document.getElementById('projectStatus').value;
+            const startDate = document.getElementById('projectStartDate').value;
+            const description = document.getElementById('projectDescription').value;
+            
+            if (id) {
+                // Update existing project
+                const index = projects.findIndex(p => p.id === parseInt(id));
+                projects[index] = { id: parseInt(id), title, researcher, status, startDate, description };
+            } else {
+                // Add new project
+                const newId = projects.length > 0 ? Math.max(...projects.map(p => p.id)) + 1 : 1;
+                projects.push({ id: newId, title, researcher, status, startDate, description });
+            }
+            
+            // Update UI
+            populateProjectsGrid();
+            populateAdminTables();
+            
+            // Close modal
+            document.getElementById('projectModal').style.display = 'none';
+        }
+
+        function handleNewsSubmit(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('newsId').value;
+            const title = document.getElementById('newsTitle').value;
+            const date = document.getElementById('newsDate').value;
+            const status = document.getElementById('newsStatus').value;
+            const content = document.getElementById('newsContent').value;
+            
+            if (id) {
+                // Update existing news
+                const index = news.findIndex(n => n.id === parseInt(id));
+                news[index] = { id: parseInt(id), title, date, status, content };
+            } else {
+                // Add new news
+                const newId = news.length > 0 ? Math.max(...news.map(n => n.id)) + 1 : 1;
+                news.push({ id: newId, title, date, status, content });
+            }
+            
+            // Update UI
+            populateNewsGrid();
+            populateAdminTables();
+            
+            // Close modal
+            document.getElementById('newsModal').style.display = 'none';
+        }
+
+        // Global functions for edit/delete actions (called from onclick attributes)
         window.editMember = function(id) {
-            alert(`Edit member with ID: ${id}`);
+            openMemberModal(id);
         };
 
         window.deleteMember = function(id) {
             if (confirm('Are you sure you want to delete this member?')) {
-                alert(`Member with ID: ${id} deleted`);
+                members = members.filter(m => m.id !== id);
+                populateMembersGrid();
+                populateAdminTables();
             }
         };
 
         window.editProject = function(id) {
-            alert(`Edit project with ID: ${id}`);
+            openProjectModal(id);
         };
 
         window.deleteProject = function(id) {
             if (confirm('Are you sure you want to delete this project?')) {
-                alert(`Project with ID: ${id} deleted`);
+                projects = projects.filter(p => p.id !== id);
+                populateProjectsGrid();
+                populateAdminTables();
             }
         };
 
         window.editNews = function(id) {
-            alert(`Edit news item with ID: ${id}`);
+            openNewsModal(id);
         };
 
         window.deleteNews = function(id) {
             if (confirm('Are you sure you want to delete this news item?')) {
-                alert(`News item with ID: ${id} deleted`);
+                news = news.filter(n => n.id !== id);
+                populateNewsGrid();
+                populateAdminTables();
             }
         };
+
+        // Initialize the application when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
     </script>
 </body>
 </html>
